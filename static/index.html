@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeRoute.AI 안심경로 비교</title>
+  <meta name="theme-color" content="#14382b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="안심경로">
+  <link rel="manifest" href="/static/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" href="/static/icons/icon-192.png?v=61">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=61">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/static/style.css?v=61">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-en">SafeRoute<span class="ai">.AI</span></span>
+      <span class="brand-ko">안심경로 비교</span>
+    </div>
+    <div class="top-right">
+      <div id="mode" class="mode"></div>
+      <button type="button" id="faq-open" class="faq-btn" aria-haspopup="dialog">자주 묻는 질문</button>
+    </div>
+  </header>
+  <dialog id="faq" class="faq"></dialog>
+  <dialog id="voice-dlg" class="faq voice-dlg" aria-label="안내 목소리"></dialog>
+
+  <main class="layout">
+    <section class="panel">
+      <div id="saved" class="saved" hidden></div>
+      <form id="form" class="form" autocomplete="off">
+        <div class="field">
+          <label for="start">출발</label>
+          <input id="start" placeholder="출발지 검색 (예: 서울역)" required>
+          <ul class="suggest" id="start-suggest"></ul>
+        </div>
+        <button type="button" id="swap" class="swap" title="출발·도착 바꾸기" aria-label="출발·도착 바꾸기">⇅</button>
+        <div class="field">
+          <label for="end">도착</label>
+          <input id="end" placeholder="도착지 검색 (예: 수원역)" required>
+          <ul class="suggest" id="end-suggest"></ul>
+        </div>
+        <div class="row">
+          <div class="field small">
+            <label for="vhcty">차종</label>
+            <select id="vhcty"></select>
+          </div>
+          <div class="field small" id="vclass-field">
+            <label for="vclass">구분 (통행료·화물차 제원)</label>
+            <select id="vclass"></select>
+          </div>
+          <button type="submit" id="go" class="primary">경로 비교</button>
+          <button type="button" id="save-route" class="ghost save-btn" title="출발·도착·차종을 이 기기에 저장">☆ 저장</button>
+        </div>
+      </form>
+
+      <div class="sort" role="group" aria-label="정렬">
+        <button type="button" data-sort="time" aria-pressed="false">시간 우선</button>
+        <button type="button" data-sort="balanced" aria-pressed="true" class="on">균형 <small>기본</small></button>
+        <button type="button" data-sort="safe" aria-pressed="false">안전 우선</button>
+      </div>
+
+      <div id="message" class="message"></div>
+      <p id="sortnote" class="message"></p>
+      <ol id="routes" class="routes"></ol>
+      <p class="legend">
+        <span class="g g1"></span>안전 <span class="g g2"></span>주의 <span class="g g3"></span>심각 <span class="g g4"></span>위험
+        <span class="legend-note">· 공단 도로위험도 등급</span>
+      </p>
+    </section>
+
+    <section class="right">
+      <div class="map-wrap">
+        <div id="map" class="map"></div>
+        <div id="nav" class="nav" hidden></div>
+        <div id="sim" class="sim" hidden></div>
+        <aside id="acc-card" class="acc-card" aria-live="polite" hidden></aside>
+      </div>
+      <section id="summary" class="summary" hidden></section>
+      <div id="detail" class="detail">
+        <p class="empty">출발지와 도착지를 넣고 <b>경로 비교</b>를 누르면, 후보 경로의 시간과 안전 근거를 함께 보여줍니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    운전 보조 정보입니다. 위험지수와 사고 이력은 과거·집계 자료이며 실제 안전을 보장하지 않습니다.
+    사고 시각 날씨는 현장 기상이 아니라 가장 가까운 ASOS 관측소 값입니다.
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+  <script src="/static/basemap.js?v=61"></script>
+  <script src="/static/app.js?v=61"></script>
+  <script src="/static/insights.js?v=61"></script>
+  <script src="/static/navview.js?v=61"></script>
+  <script src="/static/voice.js?v=61"></script>
+  <script src="/static/sim.js?v=61"></script>
+  <script src="/static/simhud.js?v=61"></script>
+  <script src="/static/faq.js?v=61"></script>
+  <script>
+    // 파일을 더블클릭해 열면(file://) 화면 코드와 서버 API를 쓸 수 없어 버튼이 페이지만 새로고침한다. 서버 주소로 안내한다.
+    if (location.protocol === "file:") {
+      document.getElementById("form").addEventListener("submit", (e) => e.preventDefault());
+      const n = document.createElement("div");
+      n.setAttribute("role", "alert");
+      n.style.cssText = "padding:14px 16px;margin:0 0 12px;background:#fff4d6;color:#3a2a00;border:2px solid #d9a514;border-radius:8px;font:15px/1.6 sans-serif";
+      n.innerHTML = '이 파일은 더블클릭으로 열면 동작하지 않습니다. 서버를 켠 뒤 브라우저에서 <b>http://localhost:8000</b> 으로 접속하세요.<br>서버 켜기: safe-route 폴더에서 <code>python -m uvicorn app.main:app --port 8000</code>';
+      document.body.prepend(n);
+    }
+    // 홈 화면 설치용. 자체 서명 인증서에서는 등록이 거부될 수 있으나 앱 기능에는 영향이 없다.
+    if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("서비스 워커 등록 실패:", e.message));
+  </script>
+</body>
+</html>

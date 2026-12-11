@@ -1,0 +1,17 @@
+{
+  "name": "SafeRoute.AI 안심경로",
+  "short_name": "안심경로",
+  "description": "경로 후보의 시간과 도로위험지수·사고 이력을 함께 비교하고, 주행 중 위험 구간을 음성으로 안내합니다.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2eee3",
+  "theme_color": "#14382b",
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/static/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

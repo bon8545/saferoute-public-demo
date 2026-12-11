@@ -1,0 +1,54 @@
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+node_modules/
+
+# Local caches and transient files
+cache/
+.cache/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Environment credentials: keep only the blank template
+.env
+.env.*
+!.env.example
+
+# Runtime, downloaded/generated data, and local certificates
+data/
+certs/
+certificates/
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.p7b
+*.p7c
+*.csr
+
+# Bundled third-party executables/libraries are not part of this source release
+tools/
+*.exe
+*.dll
+*.so
+*.dylib
+*.msi
+*.bin
